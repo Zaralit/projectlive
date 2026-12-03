@@ -324,9 +324,20 @@ window.bookNow = async () => {
     createdAt: new Date().toISOString()
   };
 
-  localStorage.setItem("lastBooking", JSON.stringify(booking));
-  try { await set(push(ref(db, "appointments")), booking); } catch(e) {}
-  window.location.href = "success.html";
+    const button = document.querySelector(".btn-confirm");
+  button.disabled = true;
+  button.textContent = "Saving booking…";
+
+  try {
+    await set(push(ref(db, "appointments")), booking);
+    localStorage.setItem("lastBooking", JSON.stringify(booking));
+    window.location.href = "./success.html";
+  } catch (error) {
+    console.error("Booking save failed:", error);
+    alert(`Could not save your booking: ${error.message}`);
+    button.disabled = false;
+    button.textContent = "Confirm Booking";
+  }
 };
 
 document.querySelectorAll('.cat-pill').forEach(pill => {
